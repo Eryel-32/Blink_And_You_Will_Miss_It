@@ -58,7 +58,8 @@ fun TextSettingsScreen(
 
         Slider(
             value = fontSize,
-            onValueChange = { scope.launch { dataStore.saveFontSize(fontSize) } },
+            onValueChange = { newValue -> fontSize = newValue},
+            onValueChangeFinished = {scope.launch { dataStore.saveFontSize(fontSize) } },
             valueRange = 16f..40f
         )
 
