@@ -18,6 +18,7 @@ import screens.IntroScreen
 import screens.SensitivityConfigurationScreen
 import screens.StartScreen
 import screens.TextSettingsScreen
+import screens.BlinkCheckScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -45,6 +46,12 @@ class MainActivity : ComponentActivity() {
 
                         "cameraCalibration" -> CameraCalibratorScreen(
                             onContinue  = {
+                                currentScreen = "blinkCheck"
+                            }
+                        )
+
+                        "blinkCheck" -> BlinkCheckScreen(
+                            onContinue = {
                                 currentScreen = "home"
                             }
                         )
@@ -111,12 +118,6 @@ class MainActivity : ComponentActivity() {
                         )
 
                         "audioSettings" -> AudioSettingsScreen(
-                            onBack = {
-                                currentScreen = "configurations"
-                            }
-                        )
-
-                        "textSettings" -> TextSettingsScreen(
                             onBack = {
                                 currentScreen = "configurations"
                             }
