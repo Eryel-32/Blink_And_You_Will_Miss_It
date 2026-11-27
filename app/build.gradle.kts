@@ -62,6 +62,9 @@ dependencies {
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.3.0")
 
+    // Face Detection
+    implementation("com.google.mlkit:face-detection:16.1.7")
+
     // CameraX
     implementation("androidx.camera:camera-core:1.5.1")
     implementation("androidx.camera:camera-camera2:1.5.1")
