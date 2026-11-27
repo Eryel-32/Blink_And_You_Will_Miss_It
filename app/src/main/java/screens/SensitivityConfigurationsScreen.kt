@@ -1,4 +1,3 @@
-
 package screens
 
 import androidx.compose.foundation.layout.*
@@ -72,7 +71,7 @@ fun SensitivityConfigurationScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Adjust how quickly the camera responds when you tilt your phone.",
+            text = "Adjust how quickly the camera responds when you drag your finger.",
             fontSize = 18.sp,
             fontFamily = eva16
         )
