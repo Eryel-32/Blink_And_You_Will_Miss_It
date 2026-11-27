@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,72 +19,87 @@ import camera.CameraPreview
 fun CameraCalibratorScreen(
     onContinue: () -> Unit
 ) {
-    var cameraPermissionGranted by remember {
-        mutableStateOf(false)
-    }
 
-    val permissionLauncher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission()
-        ) {granted -> cameraPermissionGranted = granted}
+    var cameraPermissionGranted by remember { mutableStateOf(false) }
+    var faceX by remember { mutableStateOf<Float?>(null) }
+    var faceY by remember { mutableStateOf<Float?>(null) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        granted ->
+            cameraPermissionGranted = granted
+        }
 
-    LaunchedEffect(Unit) {
-        permissionLauncher.launch(Manifest.permission.CAMERA)
+    LaunchedEffect(Unit) { permissionLauncher.launch(Manifest.permission.CAMERA) }
+    val faceDetected = faceX != null && faceY != null
+    val horizontallyCentered = faceX != null && faceX!! in 0.30f..0.70f
+    val verticallyCentered = faceY != null && faceY!! in 0.25f..0.75f
+    val correctlyPositioned = faceDetected && horizontallyCentered && verticallyCentered
+
+    val instruction = when {
+        !faceDetected -> "Please position your face in front of the camera."
+        faceX!! < 0.40f -> "Move your phone to the left. ⬅️"
+        faceX!! > 0.60f -> "Move your phone to the right. ➡️"
+        faceY!! < 0.35f -> "Tilt your phone up. ⬆️"
+        faceY!! > 0.65f -> "Tilt your phone down. ⬇️"
+
+        else ->
+            "Your face is correctly positioned! ✅"
     }
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color(0xFFE5E5E5)).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Text(
             text = "Camera Calibration",
             color = Color(0xFF222222),
             fontSize = 32.sp
         )
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(15.dp))
 
         if (cameraPermissionGranted) {
             Box(
-                modifier = Modifier.width(300.dp).height(150.dp).background(Color.Black),
+                modifier = Modifier.width(300.dp).height(220.dp).background(Color.Black),
+
                 contentAlignment = Alignment.Center
             ) {
                 CameraPreview(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    onFacePosition = { x, y ->
+                        faceX = x
+                        faceY = y
+                    },
+                    onBlinkDetected = {
+                        // during calibration this is not needed
+                    }
                 )
             }
 
-            Spacer(modifier = Modifier.height(35.dp))
+            Spacer(modifier = Modifier.height(15.dp))
 
             Text(
-                text = "Position your face in front of the camera.",
-                color = Color(0xFF222222),
-                fontSize = 30.sp,
+                text = instruction,
+                color = if (correctlyPositioned)
+                    Color(0xFF16803D)
+                else
+                    Color(0xFF222222),
+
+                fontSize = 21.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // CONTINUE BUTTON
             Button(
                 onClick = onContinue,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF333333)),
-                shape = RoundedCornerShape(12.dp)
+                enabled = correctlyPositioned
             ) {
-                Text(
-                    text = "Continue",
-                    fontSize = 22.sp,
-                    color = Color.White
-                )
+                Text("Continue")
             }
 
         }
 
         else {
-            Spacer(modifier = Modifier.height(40.dp))
-
             Text(
                 text = "Camera permission is required to continue.",
                 color = Color(0xFF222222),
@@ -95,14 +109,9 @@ fun CameraCalibratorScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
-                onClick = {
-                    permissionLauncher.launch(Manifest.permission.CAMERA)
-                }
+                onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }
             ) {
-                Text(
-                    text = "Grant camera permission",
-                    fontSize = 22.sp
-                )
+                Text("Grant camera permission")
             }
         }
     }
