@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +22,8 @@ import java.nio.file.WatchEvent
 fun StartScreen(
     onNewGame: () -> Unit,
     onContinue: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    hasSavedGame: Boolean
 ){
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -34,8 +36,12 @@ fun StartScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(onClick = onContinue){
-            Text("Continue", fontFamily = eva16, fontSize = 40.sp)
+        Button(
+            onClick = onContinue,
+            enabled = hasSavedGame,
+            colors = ButtonDefaults.buttonColors(disabledContainerColor = Color.DarkGray, disabledContentColor = Color.LightGray)
+        ){
+            Text("Continue Game", fontFamily = eva16, fontSize = 40.sp)
         }
 
         Spacer(modifier = Modifier.height(20.dp))

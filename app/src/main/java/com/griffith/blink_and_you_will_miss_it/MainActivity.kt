@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
                             },
                             onBack = {
                                 currentScreen = "home"
-                            }
+                            },
+                            hasSavedGame = false
                         )
 
 
