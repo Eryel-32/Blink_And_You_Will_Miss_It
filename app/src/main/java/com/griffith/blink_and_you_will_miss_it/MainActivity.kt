@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import data.DatabaseProvider
+import game.SceneConfiguration
 import screens.AudioSettingsScreen
 import screens.CameraCalibratorScreen
 import screens.CameraSettingsScreen
@@ -19,6 +21,7 @@ import screens.SensitivityConfigurationScreen
 import screens.StartScreen
 import screens.TextSettingsScreen
 import screens.BlinkCheckScreen
+import screens.GameScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -26,6 +29,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
+
+            val database = remember {
+                DatabaseProvider.getDatabase(this@MainActivity)
+            }
+
+            val savedProgress by database.progressDao()
+                .getProgress()
+                .collectAsState(initial = null)
+
+            val hasSavedGame = savedProgress?.gameStarted == true
+
             MaterialTheme {
 
                 var currentScreen by remember {
@@ -45,7 +59,7 @@ class MainActivity : ComponentActivity() {
                         )
 
                         "cameraCalibration" -> CameraCalibratorScreen(
-                            onContinue  = {
+                            onContinue = {
                                 currentScreen = "blinkCheck"
                             }
                         )
@@ -56,7 +70,7 @@ class MainActivity : ComponentActivity() {
                             }
                         )
 
-                        "home" -> HomeScreen (
+                        "home" -> HomeScreen(
                             onStart = {
                                 currentScreen = "start"
                             },
@@ -70,7 +84,7 @@ class MainActivity : ComponentActivity() {
 
                         "start" -> StartScreen(
                             onNewGame = {
-                                currentScreen = "story"
+                                currentScreen = "gameScreen"
                             },
                             onContinue = {
                                 currentScreen = "story"
@@ -78,9 +92,8 @@ class MainActivity : ComponentActivity() {
                             onBack = {
                                 currentScreen = "home"
                             },
-                            hasSavedGame = false
+                            hasSavedGame = hasSavedGame
                         )
-
 
                         "configurations" -> ConfigurationsScreen(
                             onCameraSettings = {
@@ -129,6 +142,16 @@ class MainActivity : ComponentActivity() {
                                 currentScreen = "home"
                             }
                         )
+
+                        "gameScreen" -> SceneConfiguration { openConfigurations, configurationsOpen ->
+                            GameScreen(
+                                onContinue = {
+                                    currentScreen = "story"
+                                },
+                                onOpenConfigurations = openConfigurations,
+                                configurationsOpen = configurationsOpen
+                            )
+                        }
                     }
                 }
             }
