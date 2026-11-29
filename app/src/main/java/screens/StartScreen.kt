@@ -50,7 +50,6 @@ fun StartScreen(
             Text("Back", fontFamily = eva16, fontSize = 40.sp)
         }
     }
-
 }
 
 class StartScreen {
