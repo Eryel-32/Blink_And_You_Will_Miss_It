@@ -16,9 +16,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -78,8 +80,19 @@ fun GameScreen(
     var eyeBounds by remember { mutableStateOf<Rect?>(null) }
 
     // pointer position
+    var screenSize by remember { mutableStateOf(IntSize.Zero) }
     var pointerPosition by remember { mutableStateOf(Offset.Zero) }
-    var isPointerVisible by remember { mutableStateOf(false) }
+    val pointerSizePx = with(density) { 12.dp.toPx() }
+
+    fun clampPointer(pos: Offset): Offset {
+        if (screenSize.width <= 0 || screenSize.height <= 0) return pos
+        val maxX = (screenSize.width - pointerSizePx).coerceAtLeast(0f)
+        val maxY = (screenSize.height - pointerSizePx).coerceAtLeast(0f)
+        return Offset(
+            x = pos.x.coerceIn(0f, maxX),
+            y = pos.y.coerceIn(0f, maxY)
+        )
+    }
 
     // State
     LaunchedEffect(selectedObjectId) {
@@ -113,7 +126,6 @@ fun GameScreen(
                 onDragStart = { position ->
                     if (!configurationsOpen) {
                         pointerPosition = position
-                        isPointerVisible = true
                     }
 
                     if (!configurationsOpen && selectedObjectId == null) {
@@ -135,8 +147,7 @@ fun GameScreen(
                     if (!configurationsOpen) {
                         change.consume()
 
-                        pointerPosition = change.position
-                        isPointerVisible = true
+                        pointerPosition = clampPointer(change.position)
 
                         cameraController.moveCamera(
                             deltaX = dragAmount.x,
@@ -202,9 +213,10 @@ fun GameScreen(
         }
 
         // game pointer
-        if (isPointerVisible && !configurationsOpen) {
+        if (!configurationsOpen) {
+            val clampedPosition = clampPointer(pointerPosition)
             GamePointer(
-                modifier = Modifier.offset(x = with(density) { pointerPosition.x.toDp() }, y = with(density) { pointerPosition.y.toDp() }).zIndex(5f),
+                modifier = Modifier.offset(x = with(density) { clampedPosition.x.toDp() }, y = with(density) { clampedPosition.y.toDp() }).zIndex(5f),
                 isHovering = interactionState == InteractionState.HOVERED
             )
         }
@@ -239,8 +251,4 @@ fun GameScreen(
             )
         }
     }
-}
-
-class GameScreen{
-
 }
