@@ -1,5 +1,8 @@
 package game
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class GameAction {
     NONE,
     EXPLORE,
